@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Platform } from '@ionic/angular';
+import { SqliteService } from './services/sqlite.service';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +9,13 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  constructor( private platfrom: Platform, private dbService: SqliteService) {
+    this.initializeApp();
+  }
+
+  async initializeApp() {
+    await this.platfrom.ready();
+    await this.dbService.initDB();
+    console.log('Database initialized');
+  }
 }

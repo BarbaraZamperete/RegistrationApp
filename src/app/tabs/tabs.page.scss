@@ -1,1 +1,21 @@
+ion-tab-bar{
+    --background: rgb(250, 211, 218);
+    --color: rgb(194, 48, 72);
+    --color-selected: rgb(139, 7, 7);
+    --border: none;
 
+    padding-bottom: 10px;
+    ion-tab-button {
+        border-radius: 0  0 20px 20px;
+        margin: 4px;
+
+        background: transparent;
+        transition: background 0.3s ease-in-out;
+    }
+
+    ion-tab-button.tab-selected {
+        background: white;
+        color: rgb(139, 7, 7);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+}

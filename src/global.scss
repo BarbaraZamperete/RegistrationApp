@@ -35,3 +35,18 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+ion-toolbar.main-header {
+  --background: rgb(250, 211, 218);
+
+  .centered-title {
+    text-align: center;
+    width: 100%;
+    justify-content: center;
+    display: flex;
+  }
+}
+
+ion-content {
+  padding-bottom: 70px; // espaço extra para não cobrir a tab bar
+}
