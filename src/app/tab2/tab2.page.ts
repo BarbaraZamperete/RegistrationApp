@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { SqliteService } from '../services/sqlite.service';
 import { DataService } from '../services/data.service';
 
 
@@ -29,16 +28,14 @@ export class Tab2Page {
   newEventCategory: string = '';
   newEventTitle: string = '';
 
-  constructor(private cdRef: ChangeDetectorRef, private sqliteService: SqliteService, private dataService: DataService) { }
+  constructor(private cdRef: ChangeDetectorRef, private dataService: DataService) { }
 
-  async ngAfterViewInit() {
-    await this.loadCategories(); // <== carregar eventos do mês atual
+  async ionViewWillEnter() {
+    await this.dataService.initDB();
+    await this.loadCategories();
     await this.generateCalendar();
+    await this.loadEventsForDate();
     this.cdRef.detectChanges();
-  }
-
-  ionViewWillEnter() {
-    this.loadCategories();
   }
 
   async loadCategories() {
@@ -83,11 +80,8 @@ export class Tab2Page {
 
     for (let day = 1; day <= daysInMonth; day++) {
       const date = new Date(year, month, day);
-      const isoDate = date.toISOString().split('T')[0];
-      const dayEvents = this.events.filter(e => e.date === isoDate);
-      // const categoryIcons = Array.from(
-      //   new Set(dayEvents.map(e => e.icon).filter(Boolean))
-      // );
+      const localDate = this.formatLocalDate(date);
+      const dayEvents = this.events.filter(e => e.date === localDate);
       const categoryIcons = dayEvents.map(e => e.icon).filter(Boolean);
 
       const isToday = this.isSameDate(date, new Date());
@@ -123,7 +117,7 @@ export class Tab2Page {
 
   async addEvent() {
     if (this.newEventCategory && this.selectedDate) {
-      const selected = this.selectedDate.toISOString().split('T')[0];
+      const selected = this.formatLocalDate(this.selectedDate);
 
       await this.dataService.service.addEvent(selected, parseInt(this.newEventCategory));
       await this.loadEventsForDate();
@@ -135,13 +129,21 @@ export class Tab2Page {
   }
 
   async loadEventsForDate() {
-    const selected = this.selectedDate.toISOString().split('T')[0];
+    const selected = this.formatLocalDate(this.selectedDate);
     console.log('Carregando eventos para a data:', selected);
 
     this.eventsForSelectedDate = [];
 
     this.eventsForSelectedDate = await this.dataService.service.getEventsByDate(selected);
     this.eventsForSelectedDate = this.eventsForSelectedDate || [];
+  }
+
+  private formatLocalDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
   }
 
   onDateSelected(date: Date){

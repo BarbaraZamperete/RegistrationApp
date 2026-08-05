@@ -1,64 +1,55 @@
 <ion-header [translucent]="true">
   <ion-toolbar class="main-header">
     <ion-title class="centered-title">
-      Registration
+      Registro de Frequência
     </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar class="main-header">
-      <ion-title size="large" class="centered-title">Registration</ion-title>
+      <ion-title size="large" class="centered-title">Registro de Frequência</ion-title>
     </ion-toolbar>
   </ion-header>
 
-
-
   <!-- <app-explore-container name="Tab 2 page"></app-explore-container> -->
+    <section class="calendar-grid">
+      <div class="calendar-navigation">
+        <ion-button fill="clear" size="small" (click)="changeMonth(-1)">
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
 
-  <ion-content scroll="true" class="ion-padding">
-    <ion-grid class="calendar-grid">
-      <ion-row class="calendar-navigation">
-        <ion-col size="auto">
-          <ion-button fill="clear" size="small" (click)="changeMonth(-1)">
-            <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
-          </ion-button>
-        </ion-col>
+        <div class="calendar-month-label">{{ currentMonthName }}</div>
 
-        <ion-col class="calendar-month-label" size="auto" text-center>
-          {{ currentMonthName }}
-        </ion-col>
+        <ion-button fill="clear" size="small" (click)="changeMonth(1)">
+          <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
 
-        <ion-col size="auto">
-          <ion-button fill="clear" size="small" (click)="changeMonth(1)">
-            <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
-          </ion-button>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size="1.71" *ngFor="let day of weekDays" class="calendar-header">
-          {{ day }}
-        </ion-col>
-      </ion-row>
+      <div class="calendar-weekdays">
+        <div *ngFor="let day of weekDays" class="calendar-header">{{ day }}</div>
+      </div>
 
-      <ion-row>
-        <ng-container *ngFor="let day of calendarDays; let i = index">
-          <ion-col size="1.71" class="calendar-cell" [class.today]="day.isToday" 
-            [class.selected]="isSelected(day)" (click)="selectDay(day)">
-
-            <div *ngIf="day.date" class="calendar-day">
-              <div class="day">{{ day.date.getDate() }}</div>
-              <div class="event-indicator" *ngIf="day.categoryIcons?.length">
-                <span *ngFor="let emoji of day.categoryIcons" class="emoji">{{ emoji }}</span>
-              </div>
+      <div class="calendar-days">
+        <button
+          *ngFor="let day of calendarDays"
+          type="button"
+          class="calendar-cell"
+          [class.today]="day.isToday"
+          [class.selected]="isSelected(day)"
+          [disabled]="!day.date"
+          (click)="selectDay(day)"
+        >
+          <div *ngIf="day.date" class="calendar-day">
+            <div class="day">{{ day.date.getDate() }}</div>
+            <div class="event-indicator" *ngIf="day.categoryIcons?.length">
+              <span *ngFor="let emoji of day.categoryIcons" class="emoji">{{ emoji }}</span>
             </div>
-          </ion-col>
-          <!-- Quebra de linha a cada 7 colunas -->
-          <ion-row *ngIf="(i + 1) % 7 === 0"></ion-row>
-        </ng-container>
-      </ion-row>
-    </ion-grid>
+          </div>
+        </button>
+      </div>
+    </section>
 
 
     <div class="box">
@@ -116,5 +107,4 @@
         </ion-card-content>
       </ion-card>
     </div>
-  </ion-content>
 </ion-content>

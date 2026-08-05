@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SqliteService } from '../services/sqlite.service';
+import { AlertController, Platform } from '@ionic/angular';
 import { DataService } from '../services/data.service';
 
 @Component({
@@ -12,27 +12,93 @@ export class Tab1Page {
   newCategoryName: string = '';
   newCategoryIcon: string = '';
   categories: { id: number; name: string; icon: string }[] = [];
-
-  emojiOptions: string[] = [
-    '💊', '🏃‍♀️', '💼', '🍎', '❤️', '🚿', 
-    '📖', '🎨', '🧖‍♀️', '🧹', '💻', '🥗', 
+  readonly emojiOptions = [
+    '💊', '🏃‍♀️', '💼', '🍎', '❤️', '🚿',
+    '📖', '🎨', '🧖‍♀️', '🧹', '💻', '🥗',
     '🏥', '🌞', '🌜', '🌿', '💅', '🏋️‍♀️',
-    '👩‍🔬', '🎯', '🧠', '✂️', '💩', '🕯️', 
-    '💡', '🤒', '🦷', '📦', '🛒', '🏡'
+    '👩‍🔬', '🎯', '🧠', '✂️', '💩', '🕯️',
+    '💡', '🤒', '🦷', '📦', '🛒', '🏡',
   ];
 
-
-  constructor(private sqliteService: SqliteService,  private dataService: DataService) { }
+  constructor(
+    private alertController: AlertController,
+    private dataService: DataService,
+    private platform: Platform,
+  ) { }
 
   ionViewWillEnter() {
     this.loadCategories();
   }
 
-  selectEmoji(emoji: string) {
-    this.newCategoryIcon = emoji;
+  async chooseEmoji() {
+    if (this.platform.is('android') || this.platform.is('ios')) {
+      await this.chooseEmojiFromKeyboard();
+      return;
+    }
+
+    await this.chooseEmojiFromList();
+  }
+
+  private async chooseEmojiFromKeyboard() {
+    const alert = await this.alertController.create({
+      header: 'Escolha um emoji',
+      message: 'Use o teclado do celular para inserir o emoji que desejar.',
+      inputs: [{
+        name: 'emoji',
+        type: 'text',
+        value: this.newCategoryIcon,
+        placeholder: 'Ex.: 🏃',
+      }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Confirmar',
+          handler: ({ emoji }) => {
+            const selectedEmoji = emoji.trim();
+            if (!selectedEmoji) {
+              return false;
+            }
+            this.newCategoryIcon = selectedEmoji;
+            return true;
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+  }
+
+  private async chooseEmojiFromList() {
+    const alert = await this.alertController.create({
+      header: 'Escolha um emoji',
+      message: 'Selecione um emoji para a categoria.',
+      inputs: this.emojiOptions.map(emoji => ({
+        name: emoji,
+        type: 'radio' as const,
+        label: emoji,
+        value: emoji,
+        checked: emoji === this.newCategoryIcon,
+      })),
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Confirmar',
+          handler: (emoji: string) => {
+            if (!emoji) {
+              return false;
+            }
+            this.newCategoryIcon = emoji;
+            return true;
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
   async loadCategories() {
+    await this.dataService.initDB();
     const result = await this.dataService.service.getCategories();
     this.categories = result || [];
   }

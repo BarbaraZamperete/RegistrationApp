@@ -1,16 +1,129 @@
 <ion-header [translucent]="true">
   <ion-toolbar class="main-header">
-    <ion-title class="centered-title">
-      Registration
-    </ion-title>
+    <ion-title class="centered-title">Registro de Frequência</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar class="main-header">
-      <ion-title size="large" class="centered-title">Registration</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <section class="report-container">
+    <div class="report-intro">
+      <p class="eyebrow">RELATÓRIO</p>
+      <h1>Estatísticas das categorias</h1>
+      <p>Acompanhe a frequência dos seus registros ao longo do tempo.</p>
+    </div>
 
+    <ion-card class="category-card">
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-label position="stacked">Categoria para analisar</ion-label>
+          <ion-select
+            [(ngModel)]="selectedCategoryId"
+            (ionChange)="onCategoryChanged()"
+            interface="action-sheet"
+            placeholder="Selecione uma categoria"
+          >
+            <ion-select-option *ngFor="let category of categories" [value]="category.id">
+              {{ category.icon }} {{ category.name }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <div *ngIf="isLoading" class="loading-state">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <ng-container *ngIf="!isLoading && selectedCategory && statistics as stats">
+      <ion-card class="summary-card">
+        <ion-card-content>
+          <span class="category-emoji">{{ selectedCategory.icon }}</span>
+          <div>
+            <p>Visão geral de</p>
+            <h2>{{ selectedCategory.name }}</h2>
+          </div>
+          <div class="total-badge">
+            <strong>{{ stats.total }}</strong>
+            <span>registros</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngIf="stats.total > 0; else noEvents" class="statistics-grid">
+        <ion-card class="stat-card featured">
+          <ion-card-content>
+            <ion-icon name="trending-up-outline"></ion-icon>
+            <p>Mês com mais registros</p>
+            <h2>{{ stats.mostFrequentMonth?.label }}</h2>
+            <strong>{{ stats.mostFrequentMonth?.count }} registros</strong>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <ion-icon name="trending-down-outline"></ion-icon>
+            <p>Mês com menos registros</p>
+            <h2>{{ stats.leastFrequentMonth?.label }}</h2>
+            <strong>{{ stats.leastFrequentMonth?.count }} registros</strong>
+            <small>Entre os meses com registros</small>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <ion-icon name="calendar-outline"></ion-icon>
+            <p>Média mensal</p>
+            <h2>{{ stats.monthlyAverage | number: '1.1-1' }}</h2>
+            <strong>registros por mês</strong>
+            <small>Entre os meses com registros</small>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <ion-icon name="time-outline"></ion-icon>
+            <p>Intervalo médio</p>
+            <h2>{{ stats.averageInterval === null ? '—' : (stats.averageInterval | number: '1.1-1') }}</h2>
+            <strong>{{ stats.averageInterval === null ? 'registre mais vezes para calcular' : 'dias entre registros' }}</strong>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <ion-icon name="flame-outline"></ion-icon>
+            <p>Maior sequência</p>
+            <h2>{{ stats.longestStreak }}</h2>
+            <strong>{{ stats.longestStreak === 1 ? 'dia seguido' : 'dias seguidos' }}</strong>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="stat-card">
+          <ion-card-content>
+            <ion-icon name="bar-chart-outline"></ion-icon>
+            <p>Total em {{ currentYear }}</p>
+            <h2>{{ stats.yearlyTotal }}</h2>
+            <strong>registros no ano</strong>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ng-container>
+
+    <ng-template #noEvents>
+      <ion-card class="empty-card">
+        <ion-card-content>
+          <ion-icon name="analytics-outline"></ion-icon>
+          <h2>Sem registros ainda</h2>
+          <p>Adicione registros para visualizar as estatísticas desta categoria.</p>
+        </ion-card-content>
+      </ion-card>
+    </ng-template>
+
+    <ion-card *ngIf="!isLoading && !selectedCategory" class="empty-card">
+      <ion-card-content>
+        <ion-icon name="folder-open-outline"></ion-icon>
+        <h2>Nenhuma categoria cadastrada</h2>
+        <p>Crie uma categoria para começar a acompanhar suas estatísticas.</p>
+      </ion-card-content>
+    </ion-card>
+  </section>
 </ion-content>

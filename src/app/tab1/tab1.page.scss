@@ -1,14 +1,46 @@
-ion-col.selected {
-  border: 2px solid #ff69b4;
-  border-radius: 10px;
-  background-color: #fff0f5;
+.ion-padding {
+  padding-top: 20px;
 }
 
-ion-button {
-  --background: rgb(139, 7, 7);
-}
-
-ion-card{
+ion-card {
   max-width: 800px;
-  margin: auto;
+  margin: 0 auto 16px;
+
+  ion-card-header {
+    padding-bottom: 8px;
+  }
+
+  ion-card-title {
+    color: #172033;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+ion-input {
+  --placeholder-color: #94a3b8;
+  --placeholder-opacity: 1;
+}
+
+ion-card:first-child ion-card-content > ion-button {
+  --background: #2563eb;
+  --background-activated: #1d4ed8;
+  --box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+  margin-top: 18px;
+}
+
+.selected-emoji {
+  background: #eef6ff;
+  border-radius: 10px;
+  font-size: 1.35rem;
+  margin-right: 8px;
+  padding: 4px 8px;
+}
+
+hr {
+  background: #dfe7f1;
+  border: 0;
+  height: 1px;
+  margin: 20px auto;
+  max-width: 800px;
 }

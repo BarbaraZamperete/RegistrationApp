@@ -123,17 +123,22 @@ export class SqliteService {
   }
 
   async getEventsByMonth(year: number, month: number) {
-    const monthStr = month < 10 ? '0' + month : month.toString();
-    const start = `${year}-${monthStr}-01`;
-    const end = `${year}-${monthStr}-${new Date(year, month, 0).getDate()}`; // último dia do mês
-    const query = `
-      SELECT e.id, e.date, e.category, c.name, c.icon
-      FROM events e
-      JOIN categories c ON e.category = c.id
-      WHERE e.date BETWEEN ? AND ?
-    `;
-    const res = await this.db.query(query, [start, end]);
-    return res.values || [];
+    try {
+      const monthStr = month < 10 ? '0' + month : month.toString();
+      const start = `${year}-${monthStr}-01`;
+      const end = `${year}-${monthStr}-${new Date(year, month, 0).getDate()}`;
+      const query = `
+        SELECT e.id, e.date, e.category, c.name, c.icon
+        FROM events e
+        JOIN categories c ON e.category = c.id
+        WHERE e.date BETWEEN ? AND ?
+      `;
+      const res = await this.db.query(query, [start, end]);
+      return res.values || [];
+    } catch (err) {
+      console.error('Erro ao obter eventos do mês: ', err);
+      return [];
+    }
   }
 
   async removeEvent(id: number) {

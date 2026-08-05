@@ -9,6 +9,7 @@ import { SqliteFakeService } from './sqlite.fake.service';
 })
 export class DataService {
   private isNative: boolean;
+  private initializationPromise?: Promise<void>;
 
   constructor(
     private platform: Platform,
@@ -20,5 +21,13 @@ export class DataService {
 
   get service() {
     return this.isNative ? this.sqliteService : this.sqliteFakeService;
+  }
+
+  async initDB() {
+    if (!this.initializationPromise) {
+      this.initializationPromise = this.service.initDB();
+    }
+
+    await this.initializationPromise;
   }
 }

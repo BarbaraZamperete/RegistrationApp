@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar class="main-header">
     <ion-title class="centered-title">
-      Registration
+      Registro de Frequência
     </ion-title>
   </ion-toolbar>
 </ion-header>
@@ -19,16 +19,13 @@
       </ion-item>
 
       <ion-item>
-        <ion-label position="stacked">Selecione um emoji</ion-label>
-        <ion-grid>
-          <ion-row>
-            <ion-col size="2" *ngFor="let emoji of emojiOptions" (click)="selectEmoji(emoji)"
-              [class.selected]="emoji === newCategoryIcon"
-              style="text-align: center; font-size: 24px; cursor: pointer;">
-              {{ emoji }}
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <ion-label>Emoji</ion-label>
+        <ion-note *ngIf="newCategoryIcon" slot="end" class="selected-emoji">
+          {{ newCategoryIcon }}
+        </ion-note>
+        <ion-button fill="outline" slot="end" (click)="chooseEmoji()">
+          {{ newCategoryIcon ? 'Alterar' : 'Escolher' }}
+        </ion-button>
       </ion-item>
 
 
